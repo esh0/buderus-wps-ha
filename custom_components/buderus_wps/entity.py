@@ -19,6 +19,13 @@ class BuderusEntity(CoordinatorEntity[BuderusCoordinator]):
     _attr_has_entity_name = True
     _attr_icon = ICON_HEAT_PUMP  # Default icon for all entities
 
+    # Staleness metadata changes on every poll; keep it visible in the state
+    # machine but out of the recorder, otherwise every poll writes a new
+    # attributes row for every entity (~60% of this integration's DB footprint).
+    _unrecorded_attributes = frozenset(
+        {"last_update_age_seconds", "last_successful_update", "data_is_stale"}
+    )
+
     def __init__(
         self,
         coordinator: BuderusCoordinator,
